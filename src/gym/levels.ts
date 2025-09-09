@@ -108,13 +108,28 @@ muter directement les objets.
 export const L02_deduplicateItems = (items: Item[]): Item[] => {
   // TODO: Retourner items sans doublons (basé sur l'id)
   // Utiliser Set pour tracker les IDs vus
-  throw new Error('L02_deduplicateItems not implemented');
+  const IDsVus = new Set<string>();
+  return items.filter(item => {
+    if (IDsVus.has(item.id)) {
+      return false;
+    } else {
+      IDsVus.add(item.id);
+      return true;
+    }
+  });
 };
 
 export const L02_createItemIndex = (items: Item[]): Map<string, Item[]> => {
   // TODO: Créer une Map où chaque clé est une catégorie
   // et chaque valeur est un array des items de cette catégorie
-  throw new Error('L02_createItemIndex not implemented');
+  const cat = new Map<string, Item[]>();
+  items.forEach(item => {
+    if (!cat.has(item.category)) {
+      cat.set(item.category, []);
+    }
+    cat.get(item.category)!.push(item);
+  });
+  return cat;
 };
 
 // =============================================================================

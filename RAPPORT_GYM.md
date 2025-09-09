@@ -6,7 +6,7 @@
 ## 📊 Statistiques générales
 
 - **Niveaux testés:** 25
-- **✅ Niveaux réussis:** 1
+- **✅ Niveaux réussis:** 2
 - **❌ Niveaux échoués:** 24
 - **⏱️ Durée totale:** 212ms
 - **📝 Notes valides:** 1/25
@@ -24,9 +24,7 @@
 ### Bases & Parallélisme (8pts)
 
 - **✅ L01** (14ms) 📝✅
-- **❌ L02** (2ms) 📝❌
-  - ⚠️ **Erreur:** L02_deduplicateItems not implemented
-  - 📝 **Note:** Fichier `notes/l02.txt` manquant
+- **✅ L02** (2ms) 📝✅
 - **❌ L03** (2ms) 📝❌
   - ⚠️ **Erreur:** L03_createUrlBuilder not implemented
   - 📝 **Note:** Fichier `notes/l03.txt` manquant

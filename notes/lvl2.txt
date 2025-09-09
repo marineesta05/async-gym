@@ -1,0 +1,8 @@
+IDÉE : Set permet de stocker uniquement des valeurs uniques et offre la méthode has() qui est beaucoup plus efficace que Array.includes() pour détecter des doublons, 
+comme dans L02_deduplicateItems où on filtre les items par id.
+
+ERREUR ÉVITÉE : Utiliser un tableau (Array) pour suivre les IDs pour une meilleure complicité.
+
+CHOIX : Map est utilisée pour indexer les items par catégorie car ses clés peuvent être de n’importe quel type, contrairement aux objets (Object) dont les clés sont forcément des chaînes de caractères.
+
+CONTRE-EXEMPLE : Set compare les objets par référence. Deux objets identiques mais instanciés séparément ne seront pas considérés comme des doublons.
