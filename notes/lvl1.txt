@@ -1,0 +1,20 @@
+L01_extractItemInfo : 
+
+
+IDEE: Le destructuring permet d'extraire facilement des valeurs d'objets ou de tableaux de façon déclarative, et donc d’extraire directement title, year et les éléments du tableau tags sans répéter plusieurs fois item.title.
+
+ERREUR_EVITEE: Confusion entre destructuring d'objet et de tableau , confusion entre rest et spread et oublier que le destructuring d'objet nécessite des noms de variables correspondant aux propriétés existantes.
+
+CHOIX: J’ai utilisé [firstTag = 'unknown'] = tags afin de donner une valeur par défaut si le tableau est vide. Cela permet de gérer le cas où tags est vide sans avoir à écrire une condition supplémentaire.
+
+CONTRE_EXEMPLE: Si item est null ou undefined, le destructuring lève une erreur (TypeError). Il faudrait soit vérifier avant l’appel, soit prévoir des valeurs par défaut. 
+
+L01_mergeItemsData : 
+
+IDEE : L’utilisation du spread operator  permet de fusionner de manière déclarative les objets item et update, en étalant les éléments.
+
+ERREUR_EVITEE : Éviter l’usage direct de Object.assign(item, update) car il mute l'objet original et ne crée pas de nouvel objet. 
+
+CHOIX : J’ai utilisé map pour parcourir les items et récupérer l’update par index. Si aucune update n’existe à cet index, on retourne simplement item.
+
+CONTRE_EXEMPLE : Si la taille du tableau updates est plus petite que celle de items, les derniers items resteraient inchangés. 
