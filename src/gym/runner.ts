@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import * as levels from './levels.js';
 
@@ -399,6 +399,88 @@ const runLevelTests = async (): Promise<TestResult[]> => {
   return results;
 };
 
+// Génération du rapport markdown
+const generateMarkdownReport = (results: TestResult[], stats: RunnerStats): string => {
+  let markdown = `# 🏋️ ASYNC GYM - RAPPORT D'ÉVALUATION\n\n`;
+  
+  markdown += `**Date:** ${new Date().toLocaleString('fr-FR')}\n`;
+  markdown += `**Étudiant:** ${stats.seed}\n\n`;
+  
+  // Statistiques générales
+  markdown += `## 📊 Statistiques générales\n\n`;
+  markdown += `- **Niveaux testés:** ${stats.totalLevels}\n`;
+  markdown += `- **✅ Niveaux réussis:** ${stats.passedLevels}\n`;
+  markdown += `- **❌ Niveaux échoués:** ${stats.failedLevels}\n`;
+  markdown += `- **⏱️ Durée totale:** ${Math.round(stats.totalDuration)}ms\n`;
+  markdown += `- **📝 Notes valides:** ${stats.notesValid}/${stats.totalLevels}\n\n`;
+  
+  // Score final
+  const baseScore = calculateScore(results);
+  const bonusScore = stats.notesValid === stats.totalLevels ? 2 : 0;
+  const finalScore = baseScore + bonusScore;
+  
+  markdown += `## 🏆 SCORE FINAL\n\n`;
+  markdown += `- **Score de base:** ${baseScore}/20\n`;
+  markdown += `- **Bonus notes:** +${bonusScore}\n`;
+  markdown += `- **🎯 TOTAL:** ${finalScore}/22\n\n`;
+  
+  if (finalScore >= 18) {
+    markdown += `### 🎉 Excellent travail ! Async mastery achieved!\n\n`;
+  } else if (finalScore >= 14) {
+    markdown += `### 👍 Bon travail ! Quelques améliorations possibles.\n\n`;
+  } else {
+    markdown += `### 💪 Continue tes efforts ! Vérifie les erreurs ci-dessous.\n\n`;
+  }
+  
+  // Détail par niveau
+  markdown += `## 📋 Détail par niveau\n\n`;
+  
+  const categories = levels.LEVEL_CATEGORIES;
+  for (const [categoryName, categoryLevels] of Object.entries(categories)) {
+    markdown += `### ${categoryName}\n\n`;
+    
+    for (const level of categoryLevels) {
+      const result = results.find(r => r.level === level);
+      if (!result) continue;
+      
+      const status = result.passed ? '✅' : '❌';
+      const noteStatus = result.noteValid ? '📝✅' : result.noteChecked ? '📝⚠️' : '📝❌';
+      const duration = Math.round(result.duration);
+      
+      markdown += `- **${status} ${level}** (${duration}ms) ${noteStatus}\n`;
+      
+      if (result.error) {
+        markdown += `  - ⚠️ **Erreur:** ${result.error}\n`;
+      }
+      if (!result.noteValid && result.noteChecked) {
+        markdown += `  - 📝 **Note:** Format invalide (manque IDEE/ERREUR_EVITEE/CHOIX/CONTRE_EXEMPLE)\n`;
+      }
+      if (!result.noteChecked) {
+        markdown += `  - 📝 **Note:** Fichier \`notes/${level.toLowerCase()}.txt\` manquant\n`;
+      }
+    }
+    markdown += `\n`;
+  }
+  
+  // Instructions
+  markdown += `## ℹ️ Instructions\n\n`;
+  markdown += `Pour continuer :\n`;
+  markdown += `1. **Implémenter** les fonctions dans \`src/gym/levels.ts\`\n`;
+  markdown += `2. **Créer** les fichiers de notes \`notes/lXX.txt\`\n`;
+  markdown += `3. **Build:** \`npm run build\`\n`;
+  markdown += `4. **Test:** \`npm run gym\`\n\n`;
+  
+  markdown += `**Pour débugger :**\n`;
+  markdown += `- \`npm run dev\` (lance serveur + watch TypeScript)\n`;
+  markdown += `- \`http://localhost:3000\` (teste frontend)\n`;
+  markdown += `- \`STUDENT_SEED=ton-nom npm run gym\` (runner avec seed personnalisé)\n\n`;
+  
+  markdown += `---\n`;
+  markdown += `*Rapport généré automatiquement par Async Gym*\n`;
+  
+  return markdown;
+};
+
 // Affichage des résultats finaux
 const displayResults = (results: TestResult[], stats: RunnerStats): void => {
   console.log('\n' + colorize('=' .repeat(60), 'blue'));
@@ -525,9 +607,24 @@ const runGym = async (): Promise<void> => {
   
   displayResults(results, stats);
   
+  // Génération du rapport markdown
+  try {
+    const markdownReport = generateMarkdownReport(results, stats);
+    const reportPath = join(process.cwd(), 'RAPPORT_GYM.md');
+    writeFileSync(reportPath, markdownReport, 'utf-8');
+    console.log(`\n📄 ${colorize('Rapport sauvegardé dans:', 'blue')} ${colorize('RAPPORT_GYM.md', 'cyan')}`);
+    console.log(`${colorize('Ouvre ce fichier pour voir tes résultats détaillés !', 'yellow')}\n`);
+  } catch (error) {
+    console.log(`${colorize('Erreur lors de la sauvegarde du rapport:', 'red')} ${error}`);
+  }
+  
   // Exit code pour CI/CD
   const exitCode = stats.failedLevels > 0 ? 1 : 0;
-  process.exit(exitCode);
+  
+  // Attendre un peu avant de quitter pour que Windows affiche tout
+  setTimeout(() => {
+    process.exit(exitCode);
+  }, 500);
 };
 
 // Lancement si appelé directement
